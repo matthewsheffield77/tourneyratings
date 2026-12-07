@@ -224,6 +224,9 @@ button:hover, .button:hover { background: #a50d26; }
 @media (max-width: 800px) { .ad-row { grid-template-columns: 1fr; } }
 .house-ad { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; background: #fff; text-align: center; color: var(--muted); }
 .house-ad .ad-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; }
+.sponsor-spot { border: 2px solid var(--accent); border-radius: 12px; padding: 20px; background: #fff; text-align: center; margin: 22px 0; }
+.sponsor-spot .ad-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.sponsor-spot h2 { margin: 6px 0 8px; }
 
 /* Footer */
 .site-footer { margin-top: 48px; background: var(--navy); color: #cfe3f2; padding: 36px 0 0; border-top: 3px solid var(--accent); }
