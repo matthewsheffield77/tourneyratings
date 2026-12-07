@@ -227,6 +227,7 @@ button:hover, .button:hover { background: #a50d26; }
 .sponsor-spot { border: 2px solid var(--accent); border-radius: 12px; padding: 20px; background: #fff; text-align: center; margin: 22px 0; }
 .sponsor-spot .ad-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
 .sponsor-spot h2 { margin: 6px 0 8px; }
+.sponsor-spot .sponsor-logo { display: block; margin: 10px auto 4px; width: 140px; height: 140px; border-radius: 50%; }
 
 /* Footer */
 .site-footer { margin-top: 48px; background: var(--navy); color: #cfe3f2; padding: 36px 0 0; border-top: 3px solid var(--accent); }
