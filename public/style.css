@@ -75,6 +75,12 @@ h2 { font-size: 1.35rem; margin: 1.4em 0 0.5em; color: var(--navy); border-botto
 .meta { color: var(--muted); margin: 0.15em 0; font-size: 0.95rem; }
 .fineprint { color: var(--muted); font-size: 0.85rem; }
 
+/* Support banner (77 Strong) */
+.support-banner { background: #00573f; color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; text-align: center; border-bottom: 3px solid #111; }
+.support-banner-img { border-radius: 50%; background: #fff; flex: none; }
+.support-banner-77 { font-weight: 900; font-size: 1.25rem; letter-spacing: 0.06em; }
+.support-banner-text { font-size: 0.98rem; }
+
 /* Header */
 .site-header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--accent); box-shadow: 0 1px 6px rgba(11, 42, 74, 0.25); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 14px; padding-bottom: 14px; }
