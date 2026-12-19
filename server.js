@@ -273,7 +273,7 @@ app.get("/", async (req, res, next) => {
       tournaments: items.length,
       reviews: items.reduce((n, x) => n + x.reviews.length, 0),
     };
-    const searchNames = [...new Set(items.map(({ t }) =>   t.name))]
+    const searchNames = [...new Set(items.map(({ t }) => t.name))]
           .sort((a, b) => a.localeCompare(b));
     res.send(
       views.homePage({
