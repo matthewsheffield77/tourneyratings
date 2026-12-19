@@ -127,23 +127,14 @@ function normalizeSearchText(value) {
 // Parents search "Los Angeles" for tournaments played across the metro —
 // Anaheim, Irvine, Riverside and the rest — and for listings whose city is
 // recorded simply as "Southern California".
-const LA_METRO_TERMS = [
-    "los angeles", "southern california", "anaheim", "irvine", "lake forest",
-    "aliso viejo", "westminster", "riverside", "ontario", "yorba linda",
-    "simi valley", "valencia", "el segundo", "burbank", "pasadena",
-    "long beach", "fullerton", "orange", "costa mesa", "huntington beach",
-    "pomona", "corona", "torrance", "norwalk", "paramount", "artesia",
-    "bellflower", "downey", "lakewood", "cerritos", "cypress",
-    "garden grove", "fountain valley", "tustin", "mission viejo",
-    "newport beach", "san bernardino", "rancho cucamonga", "chino",
-    "upland", "montclair", "claremont", "la verne", "san dimas", "azusa",
-    "covina", "west covina", "whittier", "la habra", "brea", "placentia",
-    "stanton", "eastvale", "jurupa valley", "moreno valley", "la kings",
-  ];
-
+const LA_METRO_CITIES = ["los angeles", "anaheim", "irvine", "riverside", "el segundo", "lakewood", "westminster", "simi valley", "southern california", "long beach", "pasadena", "glendale", "burbank", "santa ana", "corona", "chino", "ontario", "pomona", "fullerton", "garden grove", "huntington beach"];
+    
 function isLosAngelesMetro(t) {
-    const place = normalizeSearchText(`${t.city} ${t.venue} ${t.state}`);
-    return LA_METRO_TERMS.some((term) => place.includes(term));
+    if (String(t.state || "").toUpperCase() !== "CA") return false;
+    const city = normalizeSearchText(t.city || "");
+  if (LA_METRO_CITIES.includes(city)) return true;
+  const venue = normalizeSearchText(t.venue || "");
+  return LA_METRO_CITIES.some((name) => name.includes(" ") && venue.includes(name));
 }
 
 function matchesSearch(t, query) {
