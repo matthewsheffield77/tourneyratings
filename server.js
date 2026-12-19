@@ -199,7 +199,20 @@ function applyFilters(items, f) {
       return ob - oa || b.agg.count - a.agg.count || byName(a, b);
     });
   } else {
-    out.sort((a, b) => String(a.t.startDate || "").localeCompare(String(b.t.startDate || "")) || byName(a, b));
+        // Default order: upcoming tournaments first (soonest first), then past
+    // ones (most recent first), and undated "dates to be announced" listings
+    // last — an empty startDate string would otherwise sort them to the
+    // front of page 1.
+    const today = new Date().toISOString().slice(0, 10);
+    const group = (t) => (!t.startDate ? 2 : t.startDate >= today ? 0 : 1);
+    out.sort((a, b) => {
+      const ga = group(a.t);
+      const gb = group(b.t);
+      if (ga !== gb) return ga - gb;
+      if (ga === 1)
+        return String(b.t.startDate).localeCompare(String(a.t.startDate)) || byName(a, b);
+      return String(a.t.startDate || "").localeCompare(String(b.t.startDate || "")) || byName(a, b);
+    });
   }
   return out;
 }
