@@ -113,12 +113,59 @@ function matchesMyPlayer(t, f) {
   return true;
 }
 
+function normalizeSearchText(value) {
+    return String(value || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim()
+          .replace(/\s+/g, " ");
+}
+
+// Greater Los Angeles metro places used by Southern California listings.
+// Parents search "Los Angeles" for tournaments played across the metro —
+// Anaheim, Irvine, Riverside and the rest — and for listings whose city is
+// recorded simply as "Southern California".
+const LA_METRO_TERMS = [
+    "los angeles", "southern california", "anaheim", "irvine", "lake forest",
+    "aliso viejo", "westminster", "riverside", "ontario", "yorba linda",
+    "simi valley", "valencia", "el segundo", "burbank", "pasadena",
+    "long beach", "fullerton", "orange", "costa mesa", "huntington beach",
+    "pomona", "corona", "torrance", "norwalk", "paramount", "artesia",
+    "bellflower", "downey", "lakewood", "cerritos", "cypress",
+    "garden grove", "fountain valley", "tustin", "mission viejo",
+    "newport beach", "san bernardino", "rancho cucamonga", "chino",
+    "upland", "montclair", "claremont", "la verne", "san dimas", "azusa",
+    "covina", "west covina", "whittier", "la habra", "brea", "placentia",
+    "stanton", "eastvale", "jurupa valley", "moreno valley", "la kings",
+  ];
+
+function isLosAngelesMetro(t) {
+    const place = normalizeSearchText(`${t.city} ${t.venue} ${t.state}`);
+    return LA_METRO_TERMS.some((term) => place.includes(term));
+}
+
+function matchesSearch(t, query) {
+    const normalizedQuery = normalizeSearchText(query);
+    // "Los Angeles" (or just "LA") means the whole metro, not only listings
+    // whose city field is literally Los Angeles.
+    if (normalizedQuery === "los angeles" || normalizedQuery === "la") {
+          return isLosAngelesMetro(t);
+    }
+    const haystack = normalizeSearchText(
+          `${t.name} ${t.organizer} ${t.city} ${t.venue} ${t.state}`
+        );
+    const tokens = normalizedQuery.split(" ").filter(Boolean);
+    // Match every word, regardless of order or punctuation, so a parent can
+    // type the tournament name the way they remember it ("Snowdown Motown",
+    // "California Dreamin", "CAN/AM") and still land on the listing.
+    return tokens.every((token) => haystack.includes(token));
+}
+
 function applyFilters(items, f) {
   let out = items.filter(({ t }) => {
-    if (f.q) {
-      const hay = `${t.name} ${t.organizer} ${t.city} ${t.venue} ${t.state}`.toLowerCase();
-      if (!hay.includes(f.q.toLowerCase())) return false;
-    }
+    if (f.q && !matchesSearch(t, f.q)) return false;
     if (f.state && t.state !== f.state) return false;
     if (f.age && !views.ageTokens(t).has(f.age)) return false;
     if (f.level && !views.levelTokens(t).has(f.level)) return false;
@@ -226,6 +273,8 @@ app.get("/", async (req, res, next) => {
       tournaments: items.length,
       reviews: items.reduce((n, x) => n + x.reviews.length, 0),
     };
+    const searchNames = [...new Set(items.map(({ t}) => t.name))]
+          .sort((a, b) => a.localeCompare(b));
     res.send(
       views.homePage({
         topRated: rated.slice(0, 5),
@@ -234,6 +283,8 @@ app.get("/", async (req, res, next) => {
         bellAgg: bellItem.agg,
         bellReview,
         totals,
+        searchNames,
+        
       })
     );
   } catch (err) {
@@ -291,6 +342,8 @@ app.get("/tournaments", async (req, res, next) => {
       divs: [...views.divisionTokens(t)],
     }));
     const matchCount = items.filter(({ t }) => matchesMyPlayer(t, filters)).length;
+    const searchNames = [...new Set(items.map(({ t}) => t.name))]
+          .sort((a, b) => a.localeCompare(b));
     res.send(
       views.tournamentsPage({
         items: pageItems,
@@ -303,6 +356,7 @@ app.get("/tournaments", async (req, res, next) => {
         filters,
         myPlayerData,
         matchCount,
+        searchNames,
       })
     );
   } catch (err) {
