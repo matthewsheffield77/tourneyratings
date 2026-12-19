@@ -301,3 +301,6 @@ main:focus { outline: none; }
 .fx-box input, .fx-box select { margin-left: 0.35em; padding: 0.35em 0.5em; font-size: 1em; }
 .fx-box input { width: 7em; }
 .fx-result { font-size: 1.25em; font-weight: 700; margin: 0.6em 0 0.2em; min-height: 1.2em; }
+/* Optional extra questions on the rate form stay tucked away until opened */
+.optional-extras { margin: 0.5rem 0 1rem; }
+.optional-extras summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }
