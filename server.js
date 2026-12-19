@@ -74,6 +74,7 @@ function parseFilters(query) {
     month: /^(0[1-9]|1[0-2])$/.test(String(query.month || "").trim())
       ? String(query.month).trim()
       : "",
+    when: query.when === "all" ? "all" : "upcoming",
     page: Math.max(1, Number.parseInt(query.page, 10) || 1),
     myAges: multi(query.myAges).filter((a) => views.AGE_GROUPS.includes(a)),
     myLevels: multi(query.myLevels).filter((l) => views.LEVELS.includes(l)),
@@ -155,7 +156,12 @@ function matchesSearch(t, query) {
 }
 
 function applyFilters(items, f) {
+    const today = new Date().toISOString().slice(0, 10);
   let out = items.filter(({ t }) => {
+        // Browsing defaults to upcoming (plus undated) tournaments; past ones
+        // stay out of the way unless the visitor asks for everything — or is
+        // searching by name, e.g. to rate a tournament they just attended.
+        if (f.when === "upcoming" && !f.q && t.startDate && t.startDate < today) return false;
     if (f.q && !matchesSearch(t, f.q)) return false;
     if (f.state && t.state !== f.state) return false;
     if (f.age && !views.ageTokens(t).has(f.age)) return false;
